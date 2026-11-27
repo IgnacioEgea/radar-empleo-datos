@@ -1,0 +1,55 @@
+# Recogida automática: cada mañana GitHub ejecuta todo el proceso y guarda los resultados.
+# También se puede lanzar a mano desde la pestaña "Actions" (botón "Run workflow").
+name: Radar diario
+
+on:
+  schedule:
+    - cron: "17 6 * * *"        # todos los días a las 06:17 UTC (07:17 en Madrid)
+  workflow_dispatch:
+    inputs:
+      paginas:
+        description: "Páginas por búsqueda (2 = recogida diaria, 10 = recogida completa)"
+        default: "2"
+
+permissions:
+  contents: write                # para poder guardar los datos nuevos en el repositorio
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Recoger ofertas de Jooble
+        run: python src/recoger_ofertas.py
+        env:
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          MAX_PAGINAS: ${{ github.event.inputs.paginas || '2' }}
+
+      - name: Cargar en SQLite
+        run: python src/cargar_bd.py
+
+      - name: Extraer aptitudes con IA
+        run: python src/extraer_aptitudes.py
+        continue-on-error: true      # si Gemini está saturado, lo pendiente se hace mañana
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_OFERTAS_IA: "1500"
+
+      - name: Exportar resultados para la web y el dashboard
+        run: python src/exportar.py
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/radar.db docs/data
+          git diff --cached --quiet || git commit -m "Datos del $(date +%F)"
+          git push

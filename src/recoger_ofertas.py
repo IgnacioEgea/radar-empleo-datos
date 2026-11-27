@@ -21,7 +21,8 @@ BUSQUEDAS = [
     "data scientist", "marketing analyst", "analista marketing digital",
     "marketing digital", "SEO", "SEM", "growth marketing", "inteligencia artificial",
 ]
-MAX_PAGINAS = 10   # 10 páginas x 30 ofertas = hasta 300 ofertas por búsqueda
+# Páginas por búsqueda (30 ofertas cada una). La recogida diaria automática usa menos.
+MAX_PAGINAS = int(os.getenv("MAX_PAGINAS", 10))
 DIAS = 30          # solo ofertas publicadas en el último mes
 
 hoy = date.today().isoformat()

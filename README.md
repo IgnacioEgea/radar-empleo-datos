@@ -26,15 +26,28 @@ Estoy buscando mi primer puesto como analista de datos, y en vez de fiarme de li
 | Análisis | Python y pandas |
 | Visualización | Looker Studio (y Power BI como extra) |
 
+## Se actualiza solo
+
+Cada mañana, **GitHub Actions** ejecuta todo el proceso en la nube ([`radar.yml`](.github/workflows/radar.yml)):
+
+1. `recoger_ofertas.py` descarga las ofertas nuevas de Jooble.
+2. `cargar_bd.py` las añade a la base de datos SQLite sin duplicados.
+3. `extraer_aptitudes.py` analiza con IA las que aún no se han analizado.
+4. `exportar.py` ejecuta las consultas de [`sql/02_analisis.sql`](sql/02_analisis.sql) y guarda los resultados en `docs/data/` (JSON para la web, CSV para el dashboard).
+
+Las claves de las APIs se guardan como *secrets* del repositorio, nunca en el código.
+
 ## Estructura
 
 ```
 radar-empleo-datos/
-├── src/          # scripts de Python (recogida, carga, IA)
+├── .github/      # automatización diaria (GitHub Actions)
+├── docs/         # web del proyecto y datos exportados
+├── src/          # scripts de Python (recogida, carga, IA, exportación)
 ├── sql/          # consultas comentadas
 ├── data/
 │   ├── raw/        # respuestas de la API tal cual
-│   └── processed/  # base de datos y tablas limpias
+│   └── processed/  # base de datos SQLite
 ├── notebooks/    # análisis exploratorio
 └── dashboard/    # capturas y enlace al dashboard
 ```

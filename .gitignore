@@ -16,5 +16,3 @@ data/raw/*.json
 .DS_Store
 Thumbs.db
 
-# Base de datos local (contiene textos de terceros; se regenera con src/cargar_bd.py)
-data/processed/*.db

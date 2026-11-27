@@ -67,6 +67,8 @@ conexion = sqlite3.connect("data/processed/radar.db")
 cursor = conexion.cursor()
 pendientes = cursor.execute(
     "SELECT id_oferta, titulo, extracto FROM ofertas WHERE nivel IS NULL").fetchall()
+# Tope opcional por ejecución, para no agotar el cupo gratuito de un día (lo que falte, al día siguiente)
+pendientes = pendientes[:int(os.getenv("MAX_OFERTAS_IA", len(pendientes)))]
 print(f"Ofertas por analizar: {len(pendientes)}")
 
 for inicio in range(0, len(pendientes), LOTE):
